@@ -1,0 +1,283 @@
+[
+{
+  "model": "sessions.session",
+  "pk": "9m7wm1uji71dmdeq9iny7w4pcq04vzbr",
+  "fields": {
+    "session_data": ".eJxVjDsOwyAQBe9CHSEMLOCU6X0GtMsnOIlAMnYV5e4RkoukfTPz3szjsRd_9LT5NbIrm9jldyMMz1QHiA-s98ZDq_u2Eh8KP2nnS4vpdTvdv4OCvYwalJs0zEYJ4QB1BKlNTCQVEQiVczZJE9gQjHVzJARp0Vm0MmPQTrDPF8jnN6g:1w0Ake:1srd-WzOeOTyE-Mp31yCbxaiuIzrj5i8xKxMyqygcF0",
+    "expire_date": "2026-03-25T04:00:52.625Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "grzhu29ssc4sg9n9npfgqk5b9h5i81iu",
+  "fields": {
+    "session_data": ".eJxVjDsOwyAQBe9CHSEMLOCU6X0GtMsnOIlAMnYV5e4RkoukfTPz3szjsRd_9LT5NbIrm9jldyMMz1QHiA-s98ZDq_u2Eh8KP2nnS4vpdTvdv4OCvYwalJs0zEYJ4QB1BKlNTCQVEQiVczZJE9gQjHVzJARp0Vm0MmPQTrDPF8jnN6g:1w0ATJ:JB6K7A1j145AaZIH49rWzYSHimtuqIydYrgs4JHuKX0",
+    "expire_date": "2026-03-25T03:42:57.695Z"
+  }
+},
+{
+  "model": "core.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$hicT5acA8Rsw7cgqHrvJRz$khYAXZPwqUJ7ONhtVrU3GuPUidhGlAmOVvto+s55hak=",
+    "last_login": "2026-03-11T04:00:52.611Z",
+    "is_superuser": true,
+    "username": "admin",
+    "first_name": "",
+    "last_name": "",
+    "email": "admin@example.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-03-10T17:39:47.186Z",
+    "role": "admin",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$jDkMk9S6inl6LEtNiz737a$XvvTBHWTtFJkgd2qQZV5dNKpw24fSF2eSYXrRFQbGeU=",
+    "last_login": "2026-03-11T03:12:18.822Z",
+    "is_superuser": false,
+    "username": "asni12",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-11T03:11:38.442Z",
+    "role": "student",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$TKluAJL5Sc7JG513sBmRAk$Pz0Wo2Ttr2sqYzqEOX79qCFkgVQfaCr+t4PfquSOtZw=",
+    "last_login": "2026-03-11T03:17:51.057Z",
+    "is_superuser": false,
+    "username": "judge1",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-11T03:17:38.578Z",
+    "role": "judge",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$2dHx2DKwVsZlDKZJ6SEglQ$aClPA9N83JAB12A9IS3oxasWHgV2sx7hd6PVIFKyJ2E=",
+    "last_login": "2026-03-11T03:29:27.310Z",
+    "is_superuser": false,
+    "username": "student12345",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-11T03:29:12.820Z",
+    "role": "student",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$mAOtdG82VBwFpAXK6Xl5iS$D88Lcz5chEG2ZX6qh8cQbTZc1QyprrV5TWOEILZ4CAc=",
+    "last_login": "2026-03-11T03:37:12.807Z",
+    "is_superuser": false,
+    "username": "asni",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-11T03:36:54.097Z",
+    "role": "student",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$xqPgbKMzUbAkWznyhel3mB$BGMoY3xIyp+NbZeUYXF7UX1pRqBJhjkUMn0NY93WP1U=",
+    "last_login": "2026-03-11T03:57:48.134Z",
+    "is_superuser": false,
+    "username": "albertcyriac",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-11T03:57:43.017Z",
+    "role": "student",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.studentprofile",
+  "pk": 2,
+  "fields": {
+    "full_name": "asni",
+    "register_number": "25pmc119",
+    "department": "mca",
+    "year": 2025,
+    "email": "asni@gmail.com",
+    "contact_number": "9524765244"
+  }
+},
+{
+  "model": "core.studentprofile",
+  "pk": 4,
+  "fields": {
+    "full_name": "Test Student",
+    "register_number": "STU12345",
+    "department": "CS",
+    "year": 3,
+    "email": "test@example.com",
+    "contact_number": "1234567890"
+  }
+},
+{
+  "model": "core.studentprofile",
+  "pk": 5,
+  "fields": {
+    "full_name": "Asni Ansari",
+    "register_number": "123456",
+    "department": "Computer Science",
+    "year": 3,
+    "email": "asni@example.com",
+    "contact_number": "9876543210"
+  }
+},
+{
+  "model": "core.studentprofile",
+  "pk": 6,
+  "fields": {
+    "full_name": "Albert Cyriac",
+    "register_number": "25pmc109",
+    "department": "BCA",
+    "year": 1,
+    "email": "albert109@gmail.com",
+    "contact_number": "8536521422"
+  }
+},
+{
+  "model": "core.judgeprofile",
+  "pk": 3,
+  "fields": {
+    "full_name": "judge1",
+    "department": "mca",
+    "email": "judge@gmail.com",
+    "contact_number": "9524765244"
+  }
+},
+{
+  "model": "core.event",
+  "pk": 1,
+  "fields": {
+    "name": "Dance Competition",
+    "category": "Cultural",
+    "description": "Solo dance event",
+    "date": "2026-03-25",
+    "status": "Upcoming"
+  }
+},
+{
+  "model": "core.event",
+  "pk": 2,
+  "fields": {
+    "name": "Coding Contest",
+    "category": "Technical",
+    "description": "Programming competition",
+    "date": "2026-03-28",
+    "status": "Upcoming"
+  }
+},
+{
+  "model": "core.event",
+  "pk": 3,
+  "fields": {
+    "name": "Debate Competition",
+    "category": "Literary",
+    "description": "Interdepartment debate",
+    "date": "2026-03-30",
+    "status": "Upcoming"
+  }
+},
+{
+  "model": "core.participant",
+  "pk": 1,
+  "fields": {
+    "student": 6,
+    "event": 3,
+    "chest_number": "3-001"
+  }
+},
+{
+  "model": "core.participant",
+  "pk": 2,
+  "fields": {
+    "student": 6,
+    "event": 2,
+    "chest_number": "2-001"
+  }
+},
+{
+  "model": "core.notification",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "admin"
+    ],
+    "message": "New student registered: asni",
+    "is_read": false,
+    "timestamp": "2026-03-11T03:11:39.937Z"
+  }
+},
+{
+  "model": "core.notification",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "admin"
+    ],
+    "message": "New student registered: Test Student",
+    "is_read": false,
+    "timestamp": "2026-03-11T03:29:14.641Z"
+  }
+},
+{
+  "model": "core.notification",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "admin"
+    ],
+    "message": "New student registered: Asni Ansari",
+    "is_read": false,
+    "timestamp": "2026-03-11T03:36:55.534Z"
+  }
+},
+{
+  "model": "core.notification",
+  "pk": 4,
+  "fields": {
+    "user": [
+      "admin"
+    ],
+    "message": "New student registered: Albert Cyriac",
+    "is_read": false,
+    "timestamp": "2026-03-11T03:57:44.517Z"
+  }
+}
+]

@@ -1,0 +1,61 @@
+{% extends 'core/base.html' %}
+{% block title %}Assign Judge{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary"><i class="bi bi-arrow-left me-1"></i> Back to
+        Dashboard</a>
+</div>
+<div class="row">
+    <div class="col-md-5">
+        <div class="card p-4 shadow-sm border-0">
+            <h4 class="text-primary mb-3"><i class="bi bi-person-check me-2"></i>Assign Judge to Event</h4>
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ field.label }}</label>
+                    <select name="{{ field.name }}" class="form-select" required>
+                        <option value="" selected disabled>-- Select {{ field.label }} --</option>
+                        {% for choice in field.field.queryset %}
+                        <option value="{{ choice.pk }}">{{ choice }}</option>
+                        {% endfor %}
+                    </select>
+                    {% for error in field.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-lg me-1"></i> Assign</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card p-4 shadow-sm border-0">
+            <h4 class="text-primary mb-3"><i class="bi bi-list-check me-2"></i>Current Allocations</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Judge</th>
+                            <th>Event</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for allocation in allocations %}
+                        <tr>
+                            <td><i class="bi bi-person-fill text-primary me-1"></i> {{ allocation.judge.full_name }}
+                            </td>
+                            <td><i class="bi bi-calendar-event text-success me-1"></i> {{ allocation.event.name }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-center py-3 text-muted">No allocations yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

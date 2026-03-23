@@ -1,0 +1,166 @@
+{% extends 'core/base.html' %}
+{% block title %}AI Assistant{% endblock %}
+{% block content %}
+<style>
+    .chat-shell {
+        max-width: 960px;
+        margin: 0 auto;
+    }
+
+    .chat-box {
+        height: 460px;
+        overflow-y: auto;
+        background: linear-gradient(180deg, #f8f9ff 0%, #eef2ff 100%);
+        border: 1px solid #dbe2ff;
+        border-radius: 18px;
+        padding: 1rem;
+    }
+
+    .chat-bubble {
+        max-width: 80%;
+        border-radius: 18px;
+        padding: 0.85rem 1rem;
+        box-shadow: 0 8px 18px rgba(67, 97, 238, 0.08);
+    }
+
+    .chat-bubble.user {
+        background: #4361ee;
+        color: #fff;
+    }
+
+    .chat-bubble.bot {
+        background: #fff;
+        color: #1f2937;
+        border: 1px solid #e5e7eb;
+    }
+</style>
+
+<div class="chat-shell">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">AI Assistant</h2>
+            <p class="text-muted mb-0">Ask about events, results, complaints, score sheets, or how to use Eventra.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'login_redirect' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <button type="button" class="btn btn-outline-primary btn-sm suggestion-btn" data-message="How do I view events?">Events</button>
+                <button type="button" class="btn btn-outline-success btn-sm suggestion-btn" data-message="Where can I check results?">Results</button>
+                <button type="button" class="btn btn-outline-danger btn-sm suggestion-btn" data-message="How do complaints work?">Complaints</button>
+                <button type="button" class="btn btn-outline-dark btn-sm suggestion-btn" data-message="How do I use the score sheet?">Score Sheets</button>
+            </div>
+
+            <div class="chat-box mb-3" id="chat-box"></div>
+
+            <div class="input-group">
+                <input type="text" id="user-input" class="form-control" placeholder="Ask something about Eventra...">
+                <button type="button" id="send-button" class="btn btn-primary">
+                    <i class="bi bi-send me-1"></i> Send
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const chatBox = document.getElementById('chat-box');
+    const userInput = document.getElementById('user-input');
+    const sendButton = document.getElementById('send-button');
+
+    function getCSRFToken() {
+        const cookie = document.cookie
+            .split('; ')
+            .find(row => row.startsWith('csrftoken='));
+        return cookie ? decodeURIComponent(cookie.split('=')[1]) : '';
+    }
+
+    function appendMessage(sender, text, type) {
+        const row = document.createElement('div');
+        row.className = `d-flex mb-3 ${type === 'user' ? 'justify-content-end' : 'justify-content-start'}`;
+
+        const bubble = document.createElement('div');
+        bubble.className = `chat-bubble ${type}`;
+
+        const label = document.createElement('div');
+        label.className = 'small fw-semibold mb-1';
+        label.textContent = sender;
+
+        const body = document.createElement('div');
+        body.style.whiteSpace = 'pre-wrap';
+        body.textContent = text;
+
+        bubble.appendChild(label);
+        bubble.appendChild(body);
+        row.appendChild(bubble);
+        chatBox.appendChild(row);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function setSendingState(isSending) {
+        userInput.disabled = isSending;
+        sendButton.disabled = isSending;
+        sendButton.innerHTML = isSending
+            ? '<span class="spinner-border spinner-border-sm me-1"></span>Sending'
+            : '<i class="bi bi-send me-1"></i> Send';
+    }
+
+    function sendMessage(prefilledMessage = null) {
+        const message = (prefilledMessage ?? userInput.value).trim();
+        if (!message) {
+            return;
+        }
+
+        appendMessage('You', message, 'user');
+        userInput.value = '';
+        setSendingState(true);
+
+        fetch("{% url 'chatbot' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': getCSRFToken(),
+            },
+            body: new URLSearchParams({ message })
+        })
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.response || 'Unable to process your request.');
+                }
+                appendMessage('Eventra AI', data.response, 'bot');
+            })
+            .catch(error => {
+                appendMessage('Eventra AI', error.message || 'Something went wrong. Please try again.', 'bot');
+            })
+            .finally(() => {
+                setSendingState(false);
+                userInput.focus();
+            });
+    }
+
+    sendButton.addEventListener('click', () => sendMessage());
+    userInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            sendMessage();
+        }
+    });
+
+    document.querySelectorAll('.suggestion-btn').forEach(button => {
+        button.addEventListener('click', () => sendMessage(button.dataset.message));
+    });
+
+    appendMessage(
+        'Eventra AI',
+        'Hello {{ user.username|escapejs }}. I can help with events, results, complaints, score sheets, and general system usage.',
+        'bot'
+    );
+</script>
+{% endblock %}

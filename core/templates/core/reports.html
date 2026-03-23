@@ -1,0 +1,79 @@
+{% extends 'core/base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Reports</h2>
+        <p class="text-muted mb-0">Download CSV reports for students, judges, completed events, and full event details.</p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4 shadow-sm border-0 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h4 class="mb-1">Students</h4>
+                    <p class="text-muted mb-0">Registered student list</p>
+                </div>
+                <span class="badge rounded-pill text-bg-primary">{{ report_counts.students }}</span>
+            </div>
+            <p class="text-muted small">Includes register number, full name, username, department, year, email, and contact number.</p>
+            <a href="{% url 'download_students_report' %}" class="btn btn-primary mt-auto">
+                <i class="bi bi-download me-1"></i> Download Students Report
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4 shadow-sm border-0 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h4 class="mb-1">Judges</h4>
+                    <p class="text-muted mb-0">Registered judge list</p>
+                </div>
+                <span class="badge rounded-pill text-bg-success">{{ report_counts.judges }}</span>
+            </div>
+            <p class="text-muted small">Includes full name, username, department, email, and contact number for each judge.</p>
+            <a href="{% url 'download_judges_report' %}" class="btn btn-success mt-auto">
+                <i class="bi bi-download me-1"></i> Download Judges Report
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4 shadow-sm border-0 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h4 class="mb-1">Completed Events</h4>
+                    <p class="text-muted mb-0">Finished event summary</p>
+                </div>
+                <span class="badge rounded-pill text-bg-warning">{{ report_counts.completed_events }}</span>
+            </div>
+            <p class="text-muted small">Includes event details, assigned judges, and participant counts for completed events.</p>
+            <a href="{% url 'download_completed_events_report' %}" class="btn btn-warning mt-auto">
+                <i class="bi bi-download me-1"></i> Download Completed Events
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4 shadow-sm border-0 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h4 class="mb-1">Full Event Details</h4>
+                    <p class="text-muted mb-0">Detailed marks and remarks</p>
+                </div>
+                <span class="badge rounded-pill text-bg-info">{{ report_counts.all_events }}</span>
+            </div>
+            <p class="text-muted small">Includes event details, assigned judges, participants, marks, ranks, and judge remarks.</p>
+            <a href="{% url 'download_event_details_report' %}" class="btn btn-info mt-auto">
+                <i class="bi bi-download me-1"></i> Download Full Event Details
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

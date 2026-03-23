@@ -1,0 +1,105 @@
+{% extends 'core/base.html' %}
+{% block title %}Manage Criteria - {{ event.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Manage Criteria</h2>
+        <p class="text-muted mb-0">{{ event.name }} · Define the score sheet judges will use during evaluation.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'manage_events' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Manage Events
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4">
+                <div class="text-muted small mb-1">Event</div>
+                <h4 class="mb-3">{{ event.name }}</h4>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2">{{ criteria_list|length }} Criteria</span>
+                    <span class="badge bg-success-subtle text-success-emphasis px-3 py-2">Max Total {{ total_max_marks }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4">
+                <h4 class="mb-3">Add Criteria</h4>
+                <form method="post" class="row g-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add">
+                    <div class="col-md-8">
+                        <label for="{{ form.name.id_for_label }}" class="form-label">Criteria Name</label>
+                        {{ form.name }}
+                        {% for error in form.name.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <label for="{{ form.max_marks.id_for_label }}" class="form-label">Max Marks</label>
+                        {{ form.max_marks }}
+                        {% for error in form.max_marks.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-12">
+                        {% for error in form.non_field_errors %}
+                        <div class="alert alert-danger py-2">{{ error }}</div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i> Add Criteria
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">Current Score Sheet</h4>
+            <span class="text-muted small">Judges will score every participant against these criteria.</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Criteria</th>
+                        <th>Max Marks</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for criterion in criteria_list %}
+                    <tr>
+                        <td><strong>{{ criterion.name }}</strong></td>
+                        <td>{{ criterion.max_marks }}</td>
+                        <td>
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="criteria_id" value="{{ criterion.id }}">
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete {{ criterion.name|escapejs }} from this event score sheet?');">
+                                    <i class="bi bi-trash me-1"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center py-4 text-muted">No criteria defined yet for this event.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+{% block title %}Available Events{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">&laquo; Back to Dashboard</a>
+</div>
+<div class="card p-4">
+    <h3>Available Events</h3>
+    <div class="row mt-4">
+        {% for event in events %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border bg-light shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">{{ event.name }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{ event.category }} | {{ event.date }}</h6>
+                    <p class="card-text">{{ event.description }}</p>
+                    {% if event.id in registered_event_ids %}
+                    <button class="btn btn-secondary btn-sm" disabled>Registered</button>
+                    {% else %}
+                    <form action="{% url 'register_event' event.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary btn-sm">Register</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col">No events available at the moment.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

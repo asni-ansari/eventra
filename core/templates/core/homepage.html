@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eventra – College Event Result Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: #0a0e1a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Animated gradient background */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1040 40%, #0d1f3c 70%, #0a0e1a 100%);
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(67, 97, 238, 0.15) 0%, transparent 70%);
+            top: -150px;
+            right: -100px;
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(114, 9, 183, 0.12) 0%, transparent 70%);
+            bottom: -100px;
+            left: -100px;
+            border-radius: 50%;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateY(-30px) scale(1.05);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-60px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(60px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(67, 97, 238, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 15px rgba(67, 97, 238, 0);
+            }
+        }
+
+        /* Navbar */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 0;
+            background: rgba(10, 14, 26, 0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .brand-logo {
+            font-weight: 900;
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #4361ee, #7209b7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+            padding: 0.5rem 1rem;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        .btn-nav-login {
+            background: linear-gradient(135deg, #4361ee, #3f37c9);
+            color: #fff !important;
+            padding: 0.55rem 1.5rem !important;
+            border-radius: 50px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-nav-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(67, 97, 238, 0.35);
+            color: #fff;
+        }
+
+        /* Hero Content */
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(67, 97, 238, 0.15);
+            border: 1px solid rgba(67, 97, 238, 0.3);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #7b93f5;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .hero-title {
+            font-size: 3.8rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1.5px;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .hero-title .gradient-text {
+            background: linear-gradient(135deg, #4361ee, #7209b7, #f72585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-description {
+            font-size: 1.15rem;
+            color: rgba(255, 255, 255, 0.6);
+            max-width: 520px;
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease-out 0.8s both;
+        }
+
+        .btn-hero-primary {
+            background: linear-gradient(135deg, #4361ee, #3f37c9);
+            color: #fff;
+            padding: 0.85rem 2.2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .btn-hero-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(67, 97, 238, 0.4);
+            color: #fff;
+        }
+
+        .btn-hero-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            padding: 0.85rem 2.2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-hero-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+            color: #fff;
+        }
+
+        /* Hero Visual / Illustration Side */
+        .hero-visual {
+            position: relative;
+            z-index: 10;
+            animation: slideInRight 1s ease-out 0.5s both;
+        }
+
+        .hero-card-stack {
+            position: relative;
+            width: 100%;
+            height: 420px;
+        }
+
+        .floating-card {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.4s ease;
+        }
+
+        .floating-card:hover {
+            transform: translateY(-8px) !important;
+            border-color: rgba(67, 97, 238, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .fc-1 {
+            top: 0;
+            left: 10%;
+            width: 280px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .fc-2 {
+            top: 100px;
+            right: 0;
+            width: 250px;
+            animation: float 7s ease-in-out infinite 1s;
+        }
+
+        .fc-3 {
+            bottom: 0;
+            left: 5%;
+            width: 300px;
+            animation: float 8s ease-in-out infinite 0.5s;
+        }
+
+        .fc-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .fc-icon.blue {
+            background: rgba(67, 97, 238, 0.2);
+            color: #4361ee;
+        }
+
+        .fc-icon.purple {
+            background: rgba(114, 9, 183, 0.2);
+            color: #7209b7;
+        }
+
+        .fc-icon.pink {
+            background: rgba(247, 37, 133, 0.2);
+            color: #f72585;
+        }
+
+        .fc-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .fc-desc {
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 1.5;
+        }
+
+        .fc-stat {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4361ee, #f72585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 6rem 0;
+            background: #0d1220;
+            position: relative;
+        }
+
+        .section-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #4361ee;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 1rem;
+        }
+
+        .section-desc {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1.05rem;
+            max-width: 550px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 2rem;
+            height: 100%;
+            transition: all 0.4s ease;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(67, 97, 238, 0.25);
+            transform: translateY(-6px);
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .feature-card h5 {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Roles Section */
+        .roles-section {
+            padding: 6rem 0;
+            background: linear-gradient(180deg, #0d1220 0%, #0a0e1a 100%);
+        }
+
+        .role-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            height: 100%;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 24px 24px 0 0;
+        }
+
+        .role-card.admin::before {
+            background: linear-gradient(90deg, #4361ee, #3f37c9);
+        }
+
+        .role-card.judge::before {
+            background: linear-gradient(90deg, #7209b7, #560bad);
+        }
+
+        .role-card.student::before {
+            background: linear-gradient(90deg, #f72585, #b5179e);
+        }
+
+        .role-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .role-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1.25rem;
+        }
+
+        .role-card.admin .role-avatar {
+            background: rgba(67, 97, 238, 0.15);
+            color: #4361ee;
+        }
+
+        .role-card.judge .role-avatar {
+            background: rgba(114, 9, 183, 0.15);
+            color: #7209b7;
+        }
+
+        .role-card.student .role-avatar {
+            background: rgba(247, 37, 133, 0.15);
+            color: #f72585;
+        }
+
+        .role-card h4 {
+            font-weight: 800;
+            font-size: 1.3rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .role-card p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .role-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 1.25rem 0 0;
+            text-align: left;
+        }
+
+        .role-card ul li {
+            padding: 0.4rem 0;
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .role-card ul li i {
+            font-size: 0.7rem;
+        }
+
+        .role-card.admin ul li i {
+            color: #4361ee;
+        }
+
+        .role-card.judge ul li i {
+            color: #7209b7;
+        }
+
+        .role-card.student ul li i {
+            color: #f72585;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 6rem 0;
+            background: #0a0e1a;
+            text-align: center;
+        }
+
+        .cta-box {
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.15), rgba(114, 9, 183, 0.1));
+            border: 1px solid rgba(67, 97, 238, 0.2);
+            border-radius: 30px;
+            padding: 4rem 3rem;
+        }
+
+        .cta-box h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .cta-box p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Footer */
+        .site-footer {
+            padding: 2rem 0;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: #0a0e1a;
+        }
+
+        .site-footer p {
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.4rem;
+            }
+
+            .hero-card-stack {
+                height: 320px;
+            }
+
+            .fc-1 {
+                left: 0;
+                width: 220px;
+            }
+
+            .fc-2 {
+                right: -10px;
+                width: 200px;
+            }
+
+            .fc-3 {
+                left: 0;
+                width: 240px;
+            }
+
+            .cta-box {
+                padding: 3rem 1.5rem;
+            }
+
+            .cta-box h2 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="{% url 'homepage' %}" class="brand-logo">
+                <i class="bi bi-calendar2-event me-1"></i> Eventra
+            </a>
+            <div class="nav-links d-flex align-items-center gap-2">
+                <a href="#features" class="d-none d-md-inline">Features</a>
+                <a href="#roles" class="d-none d-md-inline">Roles</a>
+                <a href="{% url 'login' %}" class="btn-nav-login">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 hero-content">
+                    <div class="hero-badge">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                        College Event Management Platform
+                    </div>
+                    <h1 class="hero-title">
+                        Manage Events.<br>
+                        <span class="gradient-text">Publish Results.</span><br>
+                        Seamlessly.
+                    </h1>
+                    <p class="hero-description">
+                        Eventra is your all-in-one platform for managing college events, assigning judges,
+                        evaluating participants, and publishing results — all in one place.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="{% url 'login' %}" class="btn-hero-primary">
+                            <i class="bi bi-box-arrow-in-right"></i> Login to Dashboard
+                        </a>
+                        <a href="#features" class="btn-hero-secondary">
+                            <i class="bi bi-arrow-down-circle"></i> Explore Features
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 d-none d-lg-block">
+                    <div class="hero-visual">
+                        <div class="hero-card-stack">
+                            <div class="floating-card fc-1">
+                                <div class="fc-icon blue"><i class="bi bi-calendar-event-fill"></i></div>
+                                <div class="fc-title">Event Management</div>
+                                <div class="fc-desc">Create, organize, and track college events effortlessly.</div>
+                            </div>
+                            <div class="floating-card fc-2">
+                                <div class="fc-icon purple"><i class="bi bi-trophy-fill"></i></div>
+                                <div class="fc-title">Live Results</div>
+                                <div class="fc-stat">100+</div>
+                                <div class="fc-desc">Events managed & published</div>
+                            </div>
+                            <div class="floating-card fc-3">
+                                <div class="fc-icon pink"><i class="bi bi-people-fill"></i></div>
+                                <div class="fc-title">Role-Based Access</div>
+                                <div class="fc-desc">Admin, Judge & Student dashboards tailored for each role.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="text-center mb-5">
+                <div class="section-label">Platform Features</div>
+                <h2 class="section-title">Everything You Need</h2>
+                <p class="section-desc mx-auto">A powerful suite of tools designed to streamline every aspect of college
+                    event management.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon" style="background:rgba(67,97,238,0.15); color:#4361ee;">
+                            <i class="bi bi-calendar-plus-fill"></i>
+                        </div>
+                        <h5>Event Creation</h5>
+                        <p>Create and manage events with categories, dates, venues, and participant tracking.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon" style="background:rgba(114,9,183,0.15); color:#7209b7;">
+                            <i class="bi bi-person-badge-fill"></i>
+                        </div>
+                        <h5>Judge Assignment</h5>
+                        <p>Assign qualified judges to events and manage their evaluation workflow seamlessly.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon" style="background:rgba(247,37,133,0.15); color:#f72585;">
+                            <i class="bi bi-clipboard-data-fill"></i>
+                        </div>
+                        <h5>Mark Entry & Evaluation</h5>
+                        <p>Judges enter marks directly. Automatic tabulation and ranking for fair results.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon" style="background:rgba(76,201,240,0.15); color:#4cc9f0;">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                        <h5>Result Publishing</h5>
+                        <p>Publish results instantly. Students get notifications and can view rankings in real-time.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon" style="background:rgba(255,190,11,0.15); color:#ffbe0b;">
+                            <i class="bi bi-chat-left-dots-fill"></i>
+                        </div>
+                        <h5>Complaints & Revaluation</h5>
+                        <p>Structured complaint system with threaded replies, status tracking, and revaluation requests.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon" style="background:rgba(6,214,160,0.15); color:#06d6a0;">
+                            <i class="bi bi-file-earmark-bar-graph-fill"></i>
+                        </div>
+                        <h5>Reports & Analytics</h5>
+                        <p>Generate comprehensive reports for events, participants, evaluations, and complaints.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Roles Section -->
+    <section class="roles-section" id="roles">
+        <div class="container">
+            <div class="text-center mb-5">
+                <div class="section-label">User Roles</div>
+                <h2 class="section-title">Three Dedicated Portals</h2>
+                <p class="section-desc mx-auto">Each role gets a tailored experience with unique capabilities and
+                    dashboards.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="role-card admin">
+                        <div class="role-avatar"><i class="bi bi-shield-lock-fill"></i></div>
+                        <h4>Admin</h4>
+                        <p>Full control over the entire platform.</p>
+                        <ul>
+                            <li><i class="bi bi-check-circle-fill"></i> Create & manage events</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Assign judges</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Publish results</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Manage students & judges</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Handle complaints</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Generate reports</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="role-card judge">
+                        <div class="role-avatar"><i class="bi bi-mortarboard-fill"></i></div>
+                        <h4>Judge</h4>
+                        <p>Evaluate participants with precision.</p>
+                        <ul>
+                            <li><i class="bi bi-check-circle-fill"></i> View assigned events</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Enter marks for participants</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Submit evaluations</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Handle revaluation requests</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Reply to complaint threads</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="role-card student">
+                        <div class="role-avatar"><i class="bi bi-person-fill"></i></div>
+                        <h4>Student</h4>
+                        <p>Participate and track your progress.</p>
+                        <ul>
+                            <li><i class="bi bi-check-circle-fill"></i> Browse available events</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Register for events</li>
+                            <li><i class="bi bi-check-circle-fill"></i> View published results</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Submit complaints</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Track request status</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-box">
+                <h2>Ready to Get Started?</h2>
+                <p>Login with your credentials to access your personalized dashboard.</p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{% url 'login' %}" class="btn-hero-primary">
+                        <i class="bi bi-box-arrow-in-right"></i> Login Now
+                    </a>
+                    <a href="{% url 'student_register' %}" class="btn-hero-secondary">
+                        <i class="bi bi-person-plus"></i> Register as Student
+                    </a>
+                    <a href="{% url 'judge_register' %}" class="btn-hero-secondary">
+                        <i class="bi bi-person-plus"></i> Register as Judge
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; 2026 <strong>Eventra</strong> – College Event Result Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Smooth scrolling -->
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

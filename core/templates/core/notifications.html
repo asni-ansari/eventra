@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h2 class="mb-4 text-primary"><i class="bi bi-bell-fill me-2"></i>My Notifications</h2>
+
+        <div class="card p-0 shadow-sm border-0 mb-4">
+            <div class="list-group list-group-flush rounded border-0">
+                {% for n in notifications %}
+                <div
+                    class="list-group-item p-4 pb-3 border-bottom {% if not n.is_read %}bg-light border-primary border-start border-4{% endif %}">
+                    <div class="d-flex w-100 justify-content-between align-items-center mb-2">
+                        <small class="text-muted"><i class="bi bi-clock me-1"></i> {{ n.timestamp|timesince }} ago </small>
+                    </div>
+                    <p class="mb-1 fs-5">{{ n.message }}</p>
+                </div>
+                {% empty %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                    <h4>You have no notifications yet.</h4>
+                    <a href="{% url 'login_redirect' %}" class="btn btn-outline-secondary mt-3">Return to Dashboard</a>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if notifications %}
+            <div class="card-footer bg-white p-3 text-center text-muted border-top border-0">
+                <small>End of notifications</small>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

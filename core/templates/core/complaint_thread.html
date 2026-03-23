@@ -1,0 +1,118 @@
+{% extends 'core/base.html' %}
+{% block title %}Complaint Thread - #{{ complaint.reference_id }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Complaint Thread</h2>
+        <p class="text-muted mb-0">Review the complaint, follow the reply history, and continue the conversation.</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.role == 'student' %}
+        <a href="{% url 'student_complaints' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to My Complaints
+        </a>
+        {% else %}
+        <a href="{% url 'complaints_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Complaints
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4">
+                <h4 class="mb-3">{{ complaint.event.name }}</h4>
+                <div class="mb-3">
+                    <span class="badge {% if complaint.request_type == 'Complaint' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                        {{ complaint.request_type }}
+                    </span>
+                    <span class="badge bg-primary ms-2">{{ complaint.status }}</span>
+                </div>
+                <p class="mb-3" style="white-space: pre-wrap;">{{ complaint.description }}</p>
+                <hr>
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-5">Reference</dt>
+                    <dd class="col-sm-7">#{{ complaint.reference_id }}</dd>
+                    <dt class="col-sm-5">Student</dt>
+                    <dd class="col-sm-7">{{ complaint.student.full_name }}</dd>
+                    <dt class="col-sm-5">Submitted</dt>
+                    <dd class="col-sm-7">{{ complaint.created_at|date:"d M Y, H:i" }}</dd>
+                    {% if complaint.assigned_judge %}
+                    <dt class="col-sm-5">Assigned Judge</dt>
+                    <dd class="col-sm-7">{{ complaint.assigned_judge.full_name }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+
+        {% if user.role == 'admin' or user.is_superuser %}
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Admin Actions</h5>
+                <form method="post" class="mb-3">
+                    {% csrf_token %}
+                    <label for="status" class="form-label">Status</label>
+                    <div class="input-group">
+                        <select id="status" name="status" class="form-select">
+                            {% for st in complaint.STATUS_CHOICES %}
+                            <option value="{{ st.0 }}" {% if complaint.status == st.0 %}selected{% endif %}>{{ st.1 }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" name="update_status" class="btn btn-primary">Update</button>
+                    </div>
+                </form>
+
+                {% if complaint.request_type == 'Revaluation' %}
+                <form method="post">
+                    {% csrf_token %}
+                    <label for="assigned_judge" class="form-label">Assign Judge</label>
+                    <div class="input-group">
+                        <select id="assigned_judge" name="assigned_judge" class="form-select">
+                            <option value="">-- Select Judge --</option>
+                            {% for j in assign_form.fields.assigned_judge.queryset %}
+                            <option value="{{ j.user_id }}" {% if complaint.assigned_judge and complaint.assigned_judge.user_id == j.user_id %}selected{% endif %}>{{ j.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" name="assign_judge" class="btn btn-danger">Assign</button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Replies</h5>
+
+                {% for reply in replies %}
+                <div class="card p-3 mb-3 border-0 bg-light">
+                    <strong>{{ reply.user.username }}</strong>
+                    <div class="small text-muted mb-2">{{ reply.user.role|title }}</div>
+                    <div style="white-space: pre-wrap;">{{ reply.message }}</div>
+                    <small class="text-muted mt-2">{{ reply.created_at|date:"d M Y, H:i" }}</small>
+                </div>
+                {% empty %}
+                <p class="text-muted mb-4">No replies yet</p>
+                {% endfor %}
+
+                {% if complaint.status != 'Resolved' %}
+                <hr>
+                <h5 class="mb-3">Reply</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <textarea name="message" class="form-control" rows="4" required></textarea>
+                    <button type="submit" name="post_reply" class="btn btn-success mt-2">Send Reply</button>
+                </form>
+                {% else %}
+                <div class="alert alert-success mb-0">This complaint has been resolved and the thread is closed.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

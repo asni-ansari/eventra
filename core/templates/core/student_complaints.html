@@ -1,0 +1,134 @@
+{% extends 'core/base.html' %}
+{% block title %}View My Complaints{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">View My Complaints</h2>
+        <p class="text-muted mb-0">Track complaint status, review judge or admin replies, and continue the conversation when needed.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'student_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+        <a href="{% url 'submit_complaint' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> New Complaint
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Event Name</th>
+                    <th>Complaint Description</th>
+                    <th>Status</th>
+                    <th>Judge/Admin Reply</th>
+                    <th>Date Submitted</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in complaints %}
+                <tr class="align-top">
+                    <td>
+                        <strong>{{ complaint.event.name }}</strong>
+                        <div class="small text-muted mt-1">#{{ complaint.reference_id }}</div>
+                    </td>
+                    <td>
+                        <span class="badge {% if complaint.request_type == 'Complaint' %}bg-warning text-dark{% else %}bg-danger{% endif %} mb-2">
+                            {{ complaint.request_type }}
+                        </span>
+                        <div style="white-space: pre-wrap;">{{ complaint.description }}</div>
+                    </td>
+                    <td>
+                        {% if complaint.status == 'Pending' %}
+                        <span class="badge bg-secondary">Pending</span>
+                        {% elif complaint.status == 'Under Review' %}
+                        <span class="badge bg-primary">Under Review</span>
+                        {% elif complaint.status == 'Approved' %}
+                        <span class="badge bg-success">Approved</span>
+                        {% elif complaint.status == 'Rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                        {% else %}
+                        <span class="badge bg-dark">Resolved</span>
+                        {% endif %}
+                    </td>
+                    <td style="min-width: 320px;">
+                        {% with staff_reply=complaint.latest_staff_reply %}
+                        {% if staff_reply %}
+                        <div class="border rounded bg-light p-3">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <div class="fw-semibold">{{ staff_reply.user.username }}</div>
+                                    <div class="small text-muted">{{ staff_reply.user.role|title }}</div>
+                                </div>
+                                <small class="text-muted text-nowrap">{{ staff_reply.timestamp|date:"d M Y, H:i" }}</small>
+                            </div>
+                            <p class="mb-0 mt-2" style="white-space: pre-wrap;">{{ staff_reply.message }}</p>
+                        </div>
+                        {% if complaint.status != 'Resolved' %}
+                        <form method="post" class="mt-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="complaint_id" value="{{ complaint.id }}">
+                            <div class="mb-2">
+                                <textarea
+                                    name="message"
+                                    class="form-control"
+                                    rows="3"
+                                    placeholder="Send a response if you need clarification..."
+                                    required></textarea>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" name="post_reply" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-send me-1"></i> Reply
+                                </button>
+                                <a href="{% url 'complaint_thread' complaint.id %}" class="btn btn-primary btn-sm">
+                                    View Thread
+                                </a>
+                            </div>
+                        </form>
+                        {% else %}
+                        <div class="alert alert-success py-2 px-3 mt-3 mb-0">
+                            This complaint has been resolved and the thread is closed.
+                        </div>
+                        {% endif %}
+                        {% else %}
+                        <div class="text-muted">No judge or admin reply yet.</div>
+                        <div class="mt-3">
+                            <a href="{% url 'complaint_thread' complaint.id %}" class="btn btn-primary btn-sm">
+                                View Thread
+                            </a>
+                        </div>
+                        {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td>
+                        <small class="text-muted text-nowrap">{{ complaint.created_at|date:"d M Y, H:i" }}</small>
+                    </td>
+                    <td>
+                        {% if complaint.status == 'Pending' %}
+                        <a
+                            href="{% url 'delete_complaint' complaint.id %}"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Are you sure you want to delete this complaint?');">
+                            Delete
+                        </a>
+                        {% else %}
+                        <span class="text-muted small">Pending only</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox fs-1 d-block mb-3"></i>No complaints submitted yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

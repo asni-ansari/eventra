@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+{% block title %}Edit User{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'manage_users' %}" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back to Manage Users
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card p-4 shadow-sm border-0">
+            <div class="mb-4">
+                <h2 class="mb-1">Edit {{ role_label }}</h2>
+                <p class="text-muted mb-0">Updating account: <strong>{{ managed_user.username }}</strong></p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="{{ form.full_name.id_for_label }}" class="form-label">Full Name</label>
+                    {{ form.full_name }}
+                    {% for error in form.full_name.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                    {{ form.email }}
+                    {% for error in form.email.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.department.id_for_label }}" class="form-label">Department</label>
+                    {{ form.department }}
+                    {% for error in form.department.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.contact_number.id_for_label }}" class="form-label">Contact Number</label>
+                    {{ form.contact_number }}
+                    {% for error in form.contact_number.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                {% for error in form.non_field_errors %}
+                <div class="alert alert-danger py-2">{{ error }}</div>
+                {% endfor %}
+
+                <div class="d-flex gap-2 justify-content-end">
+                    <a href="{% url 'manage_users' %}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

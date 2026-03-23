@@ -1,0 +1,102 @@
+{% extends 'core/base.html' %}
+{% block title %}Enter Marks - {{ event.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Score Sheet Entry</h2>
+        <p class="text-muted mb-0">{{ event.name }} · Structured evaluation based on the criteria set by the admin.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'judge_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+{% if criteria %}
+<div class="alert alert-light border d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="fw-semibold">Evaluation Criteria</div>
+        <div class="text-muted small">Total maximum score: {{ total_max_marks|floatformat:-2 }}</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% for criterion in criteria %}
+        <span class="badge text-bg-light border px-3 py-2">{{ criterion.name }} · Max {{ criterion.max_marks }}</span>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    Admin has not configured score sheet criteria for this event yet. You can enter marks after the criteria are added.
+</div>
+{% endif %}
+
+{% for pd in participant_data %}
+<div class="card shadow-sm border-0 mb-4">
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="participant_id" value="{{ pd.participant.id }}">
+        <div class="card-body p-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+                <div>
+                    <h4 class="mb-1">{{ pd.participant.student.full_name }}</h4>
+                    <div class="text-muted">Chest No. {{ pd.participant.chest_number }}</div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-dark-subtle text-dark-emphasis px-3 py-2">Current Total: {{ pd.stored_total|floatformat:-2 }}</span>
+                    <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2">Max Total: {{ total_max_marks|floatformat:-2 }}</span>
+                </div>
+            </div>
+
+            {% if criteria %}
+            <div class="row g-3 mb-4">
+                {% for criteria_input in pd.criteria_inputs %}
+                <div class="col-md-6 col-xl-4">
+                    <div class="border rounded-4 bg-light p-3 h-100">
+                        <label for="criteria_{{ pd.participant.id }}_{{ criteria_input.id }}" class="form-label fw-semibold mb-1">
+                            {{ criteria_input.name }}
+                        </label>
+                        <div class="small text-muted mb-2">Max {{ criteria_input.max_marks }}</div>
+                        <input
+                            id="criteria_{{ pd.participant.id }}_{{ criteria_input.id }}"
+                            type="number"
+                            name="criteria_{{ criteria_input.id }}"
+                            class="form-control"
+                            step="0.01"
+                            min="0"
+                            max="{{ criteria_input.max_marks }}"
+                            value="{{ criteria_input.value }}"
+                            required>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                <label for="remarks_{{ pd.participant.id }}" class="form-label fw-semibold">Remarks</label>
+                <textarea
+                    id="remarks_{{ pd.participant.id }}"
+                    name="remarks"
+                    class="form-control"
+                    rows="3"
+                    placeholder="Add judging remarks if needed...">{{ pd.remarks_value }}</textarea>
+            </div>
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div class="text-muted small">Each criteria score is validated automatically and the total is calculated on save.</div>
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check2-circle me-1"></i> Save Score Sheet
+                </button>
+            </div>
+            {% else %}
+            <div class="text-muted">This participant can be scored after the admin defines criteria for the event.</div>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% empty %}
+<div class="card shadow-sm border-0">
+    <div class="card-body p-5 text-center text-muted">No participants available for this event.</div>
+</div>
+{% endfor %}
+{% endblock %}

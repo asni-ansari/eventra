@@ -1,0 +1,55 @@
+{% extends 'core/base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h2 class="mb-4 text-primary"><i class="bi bi-person-circle me-2"></i>My Profile</h2>
+
+        <div class="card p-4 shadow-sm border-0 mb-4">
+            <h4 class="border-bottom pb-2">Profile Details</h4>
+            {% if p_form %}
+            <form method="post" class="mt-3">
+                {% csrf_token %}
+                {% for field in p_form %}
+                <div class="mb-3 row">
+                    <label class="col-sm-3 col-form-label fw-bold">{{ field.label }}</label>
+                    <div class="col-sm-9">
+                        <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}" class="form-control"
+                            value="{{ field.value|default:'' }}" required>
+                        {{ field.errors }}
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="text-end mt-4">
+                    <button type="submit" name="update_profile" class="btn btn-primary px-4"><i class="bi bi-save"></i>
+                        Save Changes</button>
+                </div>
+            </form>
+            {% else %}
+            <div class="alert alert-info mt-3">Admin profiles manage details via standard Django Admin interface.</div>
+            {% endif %}
+        </div>
+
+        <div class="card p-4 shadow-sm border-0">
+            <h4 class="border-bottom pb-2 text-danger">Change Password</h4>
+            <form method="post" class="mt-3">
+                {% csrf_token %}
+                {% for field in pass_form %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ field.label }}</label>
+                    <input type="password" name="{{ field.name }}" class="form-control" required>
+                    {% if field.help_text %}
+                    <div class="form-text">{{ field.help_text }}</div>
+                    {% endif %}
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+                <div class="text-end mt-4">
+                    <button type="submit" name="change_password" class="btn btn-danger px-4"><i
+                            class="bi bi-key-fill"></i> Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

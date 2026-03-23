@@ -1,0 +1,256 @@
+{% extends 'core/base.html' %}
+{% block title %}Manage Events{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Manage Events</h2>
+        <p class="text-muted mb-0">Update event details, remove events, review participants, and stay close to complaint handling.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'complaints_list' %}" class="btn btn-outline-primary">
+            <i class="bi bi-chat-left-text me-1"></i> Complaints Hub
+        </a>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card p-4 shadow-sm border-0">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Event Name</th>
+                            <th>Created At</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Assigned Judges</th>
+                            <th>Assigned Time</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr>
+                            <td><strong>{{ event.name }}</strong></td>
+                            <td><small class="text-muted text-nowrap">{{ event.created_at|date:"d M Y, H:i" }}</small></td>
+                            <td>{{ event.category }}</td>
+                            <td>{{ event.date|date:"M d, Y" }}</td>
+                            <td>
+                                {% if event.status|lower == 'upcoming' %}
+                                <span class="badge bg-warning text-dark">{{ event.get_status_display }}</span>
+                                {% elif event.status|lower == 'ongoing' %}
+                                <span class="badge bg-primary">{{ event.get_status_display }}</span>
+                                {% elif event.status|lower == 'completed' %}
+                                <span class="badge bg-success">{{ event.get_status_display }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ event.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            {% with event_allocations=event.judgeallocation_set.all %}
+                            <td>
+                                {% if event_allocations %}
+                                <div class="d-flex flex-column gap-2">
+                                    {% for allocation in event_allocations %}
+                                    <div>
+                                        <div class="small text-muted">Judge</div>
+                                        <span class="badge bg-info">{{ allocation.judge.full_name }}</span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <span class="text-muted">No judge assigned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if event_allocations %}
+                                <div class="d-flex flex-column gap-2">
+                                    {% for allocation in event_allocations %}
+                                    <div>
+                                        <div class="small text-muted">Assigned Time</div>
+                                        <span>{{ allocation.assigned_at|date:"d M Y, H:i" }}</span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <span class="text-muted">No assignment time</span>
+                                {% endif %}
+                            </td>
+                            {% endwith %}
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{% url 'manage_criteria' event.id %}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-sliders me-1"></i> Manage Criteria
+                                    </a>
+                                    <a href="{% url 'manage_events' %}?edit={{ event.id }}" class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil-square me-1"></i> Edit Event
+                                    </a>
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="event_id" value="{{ event.id }}">
+                                        <button
+                                            type="submit"
+                                            class="btn btn-sm btn-danger"
+                                            onclick="return confirm('Delete {{ event.name|escapejs }}? This action cannot be undone.');">
+                                            <i class="bi bi-trash me-1"></i> Delete Event
+                                        </button>
+                                    </form>
+                                    <a href="{% url 'view_participants' event.id %}" class="btn btn-sm btn-info">
+                                        <i class="bi bi-people me-1"></i> View Participants
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">No events available to manage.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="d-flex flex-column gap-4">
+            <!-- <div class="card p-4 shadow-sm border-0"> -->
+                {% if edit_event %}
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h4 class="mb-1">Edit Event</h4>
+                        <p class="text-muted mb-0">{{ edit_event.name }}</p>
+                    </div>
+                    <a href="{% url 'manage_events' %}" class="btn btn-sm btn-outline-secondary">Cancel</a>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update">
+                    <input type="hidden" name="event_id" value="{{ edit_event.id }}">
+
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label">Name</label>
+                        {{ form.name }}
+                        {% for error in form.name.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+                        {{ form.category }}
+                        {% for error in form.category.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                        {{ form.description }}
+                        {% for error in form.description.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.date.id_for_label }}" class="form-label">Date</label>
+                        {{ form.date }}
+                        {% for error in form.date.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+                        {{ form.status }}
+                        {% for error in form.status.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    {% for error in form.non_field_errors %}
+                    <div class="alert alert-danger py-2">{{ error }}</div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-save me-1"></i> Save Event
+                    </button>
+                </form>
+                {% else %}
+                <!-- <div class="mb-3">
+                    <h4 class="mb-1">Manage From Here</h4>
+                    <p class="text-muted mb-0">Select an event from the table to edit its details.</p>
+                </div> -->
+                <!-- <div class="alert alert-light border mb-0">
+                    <p class="mb-2">The edit form will appear here after you click <strong>Edit Event</strong>.</p>
+                    <p class="mb-0 text-muted">Until then, use the summary below to track assignment coverage and recent activity.</p>
+                </div> -->
+                {% endif %}
+            </div>
+
+            <div class="card p-4 shadow-sm border-0">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h4 class="mb-1">Event Overview</h4>
+                        <p class="text-muted mb-0">Quick summary of event status and judge assignments.</p>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary-emphasis">{{ event_stats.total_events }} Events</span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <div class="rounded-4 p-3 bg-light border h-100">
+                            <div class="small text-muted">Assigned</div>
+                            <div class="fs-4 fw-bold">{{ event_stats.events_with_judges }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="rounded-4 p-3 bg-light border h-100">
+                            <div class="small text-muted">Unassigned</div>
+                            <div class="fs-4 fw-bold">{{ event_stats.events_without_judges }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="rounded-4 p-3 bg-light border h-100">
+                            <div class="small text-muted">Total Assignments</div>
+                            <div class="fs-4 fw-bold">{{ event_stats.total_assignments }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="rounded-4 p-3 bg-light border h-100">
+                            <div class="small text-muted">Completed</div>
+                            <div class="fs-4 fw-bold">{{ event_stats.completed }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <span class="badge rounded-pill text-bg-warning">Upcoming: {{ event_stats.upcoming }}</span>
+                    <span class="badge rounded-pill text-bg-primary">Ongoing: {{ event_stats.ongoing }}</span>
+                    <span class="badge rounded-pill text-bg-success">Completed: {{ event_stats.completed }}</span>
+                    <span class="badge rounded-pill text-bg-secondary">Closed: {{ event_stats.closed }}</span>
+                </div>
+
+                <h5 class="mb-3">Recent Judge Assignments</h5>
+                <div class="list-group list-group-flush">
+                    {% for allocation in recent_allocations %}
+                    <div class="list-group-item px-0">
+                        <div class="fw-semibold">{{ allocation.judge.full_name }}</div>
+                        <div class="small text-muted">{{ allocation.event.name }}</div>
+                        <div class="small">{{ allocation.assigned_at|date:"d M Y, H:i" }}</div>
+                    </div>
+                    {% empty %}
+                    <div class="text-muted">No judge assignments yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

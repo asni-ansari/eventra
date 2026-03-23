@@ -1,0 +1,146 @@
+{% extends 'core/base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="row mb-4 bg-white p-4 rounded shadow-sm border">
+    <div class="col-md-8">
+        <h2 class="fw-bold text-primary">Student Dashboard</h2>
+        <h5 class="text-dark">{{ profile.full_name }}</h5>
+        <p class="text-muted mb-0"><i class="bi bi-person-badge"></i> Register No: {{ profile.register_number }} | <i
+                class="bi bi-building"></i> Dept: {{ profile.department }}</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0 d-flex flex-column gap-2 justify-content-center">
+        <a href="{% url 'event_list' %}" class="btn btn-primary shadow-sm"><i class="bi bi-calendar-check"></i> Browse
+            Events</a>
+        <a href="{% url 'result_page' %}" class="btn btn-success shadow-sm"><i class="bi bi-trophy"></i> View
+            Results</a>
+        <a href="{% url 'complaints_list' %}" class="btn btn-warning text-dark shadow-sm"><i
+                class="bi bi-chat-square-text"></i> Complaints Track</a>
+        <a href="{% url 'chatbot' %}" class="btn btn-dark shadow-sm"><i class="bi bi-robot"></i> AI Assistant</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Upcoming Events Section -->
+        <div class="card p-4 shadow-sm border-0 mb-4">
+            <h4 class="text-success mb-3"><i class="bi bi-calendar-event me-2"></i>Upcoming Events <span
+                    class="badge bg-success rounded-pill">{{ available_events|length }}</span></h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Event Name</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in available_events %}
+                        <tr>
+                            <td><span class="fw-bold">{{ event.name }}</span></td>
+                            <td>{{ event.category }}</td>
+                            <td>{{ event.date }}</td>
+                            <td><span class="badge bg-warning text-dark">{{ event.status|title }}</span></td>
+                            <td>
+                                {% if event.id in registered_event_ids %}
+                                <button class="btn btn-sm btn-secondary" disabled><i class="bi bi-check-circle"></i>
+                                    Registered</button>
+                                {% else %}
+                                <form action="{% url 'register_event' event.id %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-primary"><i
+                                            class="bi bi-plus-circle"></i> Register</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">No upcoming events at the moment.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- My Registered Events Section -->
+        <div class="card p-4 shadow-sm border-0">
+            <h4 class="text-primary mb-3"><i class="bi bi-bookmark-check me-2"></i>My Registered Events <span
+                    class="badge bg-primary rounded-pill">{{ registered_events|length }}</span></h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Event Name</th>
+                            <th>Chest No.</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for participant in registered_events %}
+                        <tr>
+                            <td><span class="fw-bold">{{ participant.event.name }}</span></td>
+                            <td><span class="badge bg-dark fw-bold px-2 py-1 fs-6">{{ participant.chest_number }}</span>
+                            </td>
+                            <td>{{ participant.event.category }}</td>
+                            <td>{{ participant.event.date }}</td>
+                            <td>
+                                {% if participant.event.status == 'upcoming' %}
+                                <span class="badge bg-warning text-dark">Upcoming</span>
+                                {% elif participant.event.status == 'ongoing' %}
+                                <span class="badge bg-info">Ongoing</span>
+                                {% elif participant.event.status == 'completed' %}
+                                <span class="badge bg-success">Completed</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ participant.event.status|title }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">You haven't registered for any events
+                                yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white pb-0 border-0 pt-4 px-4">
+                <h5 class="text-primary fw-bold m-0"><i class="bi bi-bell-fill me-2"></i> Notifications</h5>
+            </div>
+            <div class="card-body px-4">
+                <div class="list-group list-group-flush">
+                    {% for n in recent_notifications %}
+                    <div class="list-group-item px-0 py-3 border-bottom text-wrap">
+                        <div class="d-flex w-100 justify-content-between">
+                            <small class="text-muted mb-1"><i class="bi bi-clock"></i> {{ n.timestamp|timesince }}
+                                ago</small>
+                        </div>
+                        <p class="mb-0 fs-6">{{ n.message }}</p>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-1 mb-2"></i>
+                        <p>No new notifications.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card-footer bg-white border-0 text-center pb-4">
+                <a href="{% url 'notifications' %}" class="btn btn-outline-primary btn-sm rounded-pill px-4">View
+                    All</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

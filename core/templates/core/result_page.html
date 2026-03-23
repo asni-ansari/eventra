@@ -1,0 +1,82 @@
+{% extends 'core/base.html' %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">&laquo; Back to Dashboard</a>
+</div>
+<div class="card p-4">
+    <h3 class="mb-4">My Results</h3>
+    {% if my_result_rows %}
+    <table class="table table-bordered bg-light">
+        <thead class="table-dark">
+            <tr>
+                <th>Event</th>
+                <th>Chest No.</th>
+                <th>Score Sheet</th>
+                <th>Total Marks</th>
+                <th>Rank</th>
+                <th>Marksheet</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in my_result_rows %}
+            <tr>
+                <td>{{ row.result.participant.event.name }}</td>
+                <td>{{ row.result.participant.chest_number }}</td>
+                <td>
+                    {% if row.criteria_breakdown %}
+                    {% for score in row.criteria_breakdown %}
+                    <div>{{ score.name }}: {{ score.marks|floatformat:-2 }}</div>
+                    {% endfor %}
+                    <div class="fw-semibold border-top mt-2 pt-2">Total: {{ row.result.total_marks|floatformat:-2 }}</div>
+                    {% else %}
+                    <span class="text-muted">No criteria scores recorded.</span>
+                    {% endif %}
+                </td>
+                <td>{{ row.result.total_marks|floatformat:-2 }}</td>
+                <td><strong>{{ row.result.rank }}</strong></td>
+                <td>
+                    <a href="{% url 'download_marksheet' row.result.id %}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-download me-1"></i> Download Marksheet
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No results published for your registered events yet.</p>
+    {% endif %}
+</div>
+
+<div class="card p-4 mt-5">
+    <h3 class="mb-4">All Event Results</h3>
+    {% for event, results in events_results.items %}
+    <h5 class="mt-3 text-primary">{{ event.name }} - {{ event.category }}</h5>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Chest No.</th>
+                <th>Student Name</th>
+                <th>Department</th>
+                <th>Total Marks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in results %}
+            <tr>
+                <td>{{ r.rank }}</td>
+                <td>{{ r.participant.chest_number }}</td>
+                <td>{{ r.participant.student.full_name }}</td>
+                <td>{{ r.participant.student.department }}</td>
+                <td>{{ r.total_marks }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% empty %}
+    <p>No event results have been published yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
